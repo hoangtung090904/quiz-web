@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trắc Nghiệm của tôi</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; }
+        .container { max-width: 600px; margin: auto; }
+        input { width: 100%; padding: 10px; margin-bottom: 20px; box-sizing: border-box; }
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Tra cứu câu hỏi</h2>
+        <input type="text" id="searchInput" placeholder="Nhập từ khóa...">
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRn4sg1pimdu0qvvAEQbIGUtsGByKrTa-EUL81HZcgJWb4mnEg8g1zvrJs6BQWjG_GlzHhEpKOuePe1/pub?output=csv";
+        let data = [];
+
+        fetch(SHEET_URL)
+            .then(res => res.text())
+            .then(text => {
+                const rows = text.split('\n');
+                data = rows.slice(1).map(row => {
+                    const cols = row.split(',');
+                    return { q: cols[1], a: cols[2], b: cols[3], c: cols[4], d: cols[5], correct: cols[6] };
+                });
+            });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = data.filter(item => 
+                (item.a && item.a.toLowerCase().includes(val)) || 
+                (item.b && item.b.toLowerCase().includes(val)) ||
+                (item.c && item.c.toLowerCase().includes(val)) ||
+                (item.d && item.d.toLowerCase().includes(val))
+            );
+            
+            document.getElementById('result').innerHTML = filtered.map(item => `
+                <div class="card">
+                    <p><strong>${item.q}</strong></p>
+                    <p>A: ${item.a} | B: ${item.b} | C: ${item.c} | D: ${item.d}</p>
+                    <p style="color:green">Đáp án: ${item.correct}</p>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>
